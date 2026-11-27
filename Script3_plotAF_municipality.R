@@ -111,7 +111,6 @@ write_xlsx(
   forest_by_year_ha,
   "Script3_forest_municipality.xlsx")
 
-##here (also plot all municipalities here?), but also first push
 #wide table with pixel value
 forest_by_year_pixel_wide <- pivot_wider(
   forest_by_year_ha,
@@ -137,6 +136,18 @@ write_xlsx(forest_by_year_pixel_wide,
 write_xlsx(forest_by_year_ha_wide,
            "Script3_forest_municipality_ha_wide.xlsx")
 
+#40 year files
+forest_by_year_pixel_wide_40 <- forest_by_year_pixel_wide[, -2]
+forest_by_year_ha_wide_40 <- forest_by_year_ha_wide[, -2]
+
+head(forest_by_year_pixel_wide_40)
+head(forest_by_year_ha_wide_40)
+
+write_xlsx(forest_by_year_pixel_wide_40,
+           "Script3_forest_municipality_pixel_wide_40.xlsx")
+write_xlsx(forest_by_year_ha_wide_40,
+           "Script3_forest_municipality_ha_wide_40.xlsx")
+
 
 # plot all municipalities separately
 
@@ -152,7 +163,7 @@ ggplot(forest_by_year_ha,
     title = "Forest cover change of all municipalities"
   ) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
-  scale_y_continuous(labels = comma) +
+  scale_y_continuous(labels = comma)
 
 
 #relative forest cover change of each municipality compared to first year
@@ -166,9 +177,50 @@ forest_long <- forest_by_year_ha %>%
 ggplot(forest_long,
        aes(year, forest_rel, group = CD_MUN)) +
   geom_line(alpha = 0.1) +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1)) 
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 
+# same for 40 years
+      #turn forest_by_year_ha_wide_40 (ha!) into long table
+
+forest_by_year_ha_wide_40_long <- pivot_longer(
+  forest_by_year_ha_wide_40,
+  cols = -CD_MUN,
+  names_to = "year",
+  values_to = "forest_ha"
+)
+
+forest_by_year_ha_wide_40_long
+
+# plot all municipalities separately - 40 years
+
+ggplot(forest_by_year_ha_wide_40_long,
+       aes(x = year,
+           y = forest_ha,
+           group = CD_MUN)) +
+  geom_line(alpha = 0.6, linewidth = 0.2) +
+  theme_minimal() +
+  labs(
+    x = "Year",
+    y = "Forest cover (ha)",
+    title = "Forest cover change of all municipalities"
+  ) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  scale_y_continuous(labels = comma)
+
+
+#relative forest cover change of each municipality compared to first year - 40 years
+
+forest_by_year_ha_wide_40_long_rel <- forest_by_year_ha_wide_40_long %>%
+  group_by(CD_MUN) %>%
+  mutate(
+    forest_rel = forest_ha / first(forest_ha)
+  )
+
+ggplot(forest_by_year_ha_wide_40_long_rel,
+       aes(year, forest_rel, group = CD_MUN)) +
+  geom_line(alpha = 0.1) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
 
 
 

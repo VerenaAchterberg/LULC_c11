@@ -12,52 +12,51 @@ library(scales)
 
 getwd()
 
-FullTable <- read.csv("forest_area_by_municipality_wide_new.csv", check.names = FALSE)
-head(FullTable)
+##everthing looking at 40 years (1986-2025) and ha
 
-nrow(FullTable)
+forest_by_year_ha_wide_40 <- read_xlsx("Script3_forest_municipality_ha_wide_40.xlsx")
+head(forest_by_year_ha_wide_40)
+nrow(forest_by_year_ha_wide_40)
 
 ## 1) Filter municipalities with forest loss between 1987 and 2001
 
-# Keep only rows where 2001 < 1987
-FullTable_filtered <- FullTable[FullTable$'2001' < FullTable$'1987', ]
+# Keep only rows where 2001 < 1985
+Forest_2001sm1986_filtered_ha <- forest_by_year_ha_wide_40[forest_by_year_ha_wide_40$'2001' < forest_by_year_ha_wide_40$'1986', ]
 
-nrow(FullTable_filtered)
+nrow(Forest_2001sm1986_filtered_ha)
 
-# Remove 1985 and 1986 columns
-FullTable_filtered <- FullTable_filtered[, !names(FullTable_filtered) %in% c("1985", "1986")]
-
-# Check result
-head(FullTable_filtered)
+#used before to remove 1985 and 1986 but did 1985 removing earlier already this time
+#FullTable_filtered <- FullTable_filtered[, !names(FullTable_filtered) %in% c("1985", "1986")]
+#head(FullTable_filtered) check results
 
 # Save
-write.csv(
-  FullTable_filtered,
-  "Results_Tables/ForestLoss1987_2001_new.csv",  ##HERE!!!!!!!
-  row.names = FALSE
+write_xlsx(
+  Forest_2001sm1986_filtered_ha,
+  "Script4_mun_ForestLoss1986_2001.xlsx"
+  )
+
+
+##plot this:
+years_all <- paste0(1986:2025)
+      
+    #sum columns
+Forest_2001sm1986_filtered_ha_sum <- colSums(Forest_2001sm1986_filtered_ha[, years_all], na.rm = TRUE)
+
+Forest_2001sm1986_filtered_ha_sum    # check output
+
+    #make dataframe
+df_forest_2001sm1986_filtered_ha_sum <- data.frame(
+  year = 1986:2025,
+  forest_sum = as.numeric(Forest_2001sm1986_filtered_ha_sum)
 )
 
-##-----plot this:
-year_allfrom1987 <- paste0(1987:2024)
-
-ALL_Loss1987to2001 <- read.csv("Results_Tables/ForestLoss1987_2001_new.csv",check.names = FALSE)
-
-ALL_Loss1987to2001_sum <- colSums(ALL_Loss1987to2001[, year_allfrom1987], na.rm = TRUE)
-
-ALL_Loss1987to2001_sum
-
-df_ALL_Loss1987to2001_sum <- data.frame(
-  year = 1987:2024,
-  forest_sum = as.numeric(ALL_Loss1987to2001_sum)
-)
-
-
-ggplot(df_ALL_Loss1987to2001_sum,
+    #plot (only municipalities experiencing loss between 1986 and 2001)
+ggplot(df_forest_2001sm1986_filtered_ha_sum,
        aes(x = year, y = forest_sum)) +
   geom_line() +
   geom_point() +
   labs(
-    title = "Municipalities with loss between 1987 and 2001",
+    title = "Municipalities with loss between 1985 and 2001",
     x = "Year",
     y = "Forest Cover (mha)"
   ) +
@@ -67,34 +66,36 @@ ggplot(df_ALL_Loss1987to2001_sum,
   geom_vline(xintercept = 2015, color = "lightsalmon") +
   scale_y_continuous(
     labels = function(x) x / 1e6) +
-  scale_x_continuous(breaks = seq(min(df_ALL_Loss1987to2001_sum$year), max(df_ALL_Loss1987to2001_sum$year), by = 1))
+  scale_x_continuous(breaks = seq(min(df_forest_2001sm1986_filtered_ha_sum$year), max(df_forest_2001sm1986_filtered_ha_sum$year), by = 1))
 
 
 ## 2) split 2001 to 2015 into increase and decrease
 
-Loss1987to2001 <- read.csv("Results_Tables/ForestLoss1987_2001_new.csv", check.names = FALSE)
+Forest_2001sm1986_filtered_ha <- read_xlsx("Script4_mun_ForestLoss1986_2001.xlsx")
 
-#only keep years 1987 to 2015
-Loss1987to2001_filtered <- Loss1987to2001[
+    #only keep years 1986 to 2015
+Loss1986to2001_2015analysis <- Forest_2001sm1986_filtered_ha[
   ,
-  c("CD_MUN", paste0(1987:2015))
+  c("CD_MUN", paste0(1986:2015))
 ]
 
-head(Loss1987to2001_filtered)
+head(Loss1986to2001_2015analysis)
 
-Loss2001to2015 <- Loss1987to2001_filtered[Loss1987to2001_filtered$'2001' > Loss1987to2001_filtered$'2015', ]
-Gain2001to2015 <- Loss1987to2001_filtered[Loss1987to2001_filtered$'2001' < Loss1987to2001_filtered$'2015', ]
+Loss2001to2015 <- Loss1986to2001_2015analysis[Loss1986to2001_2015analysis$'2001' > Loss1986to2001_2015analysis$'2015', ]
+Gain2001to2015 <- Loss1986to2001_2015analysis[Loss1986to2001_2015analysis$'2001' < Loss1986to2001_2015analysis$'2015', ]
 
 nrow(Loss2001to2015)
 nrow(Gain2001to2015)
+nrow(Loss1986to2001_2015analysis)
 
-year_1987to2015 <- paste0(1987:2015)
+  #sum ha values
+year_1986to2015 <- paste0(1986:2015)
 
-Loss2001to2015_sum <- colSums(Loss2001to2015[, year_1987to2015], na.rm = TRUE)
-Gain2001to2015_sum <- colSums(Gain2001to2015[, year_1987to2015], na.rm = TRUE)
+Loss2001to2015_sum <- colSums(Loss2001to2015[, year_1986to2015], na.rm = TRUE)
+Gain2001to2015_sum <- colSums(Gain2001to2015[, year_1986to2015], na.rm = TRUE)
 
-plot_2001to2015 <- data.frame(
-  year = rep(1987:2015, 2),
+df_plot_2001to2015 <- data.frame(
+  year = rep(1986:2015, 2),
   forest_area = c(Loss2001to2015_sum, Gain2001to2015_sum),
   group = c(
     rep("Loss", length(Loss2001to2015_sum)),
@@ -103,7 +104,7 @@ plot_2001to2015 <- data.frame(
 )
 
 
-ggplot(plot_2001to2015,
+ggplot(df_plot_2001to2015,
        aes(x = year, y = forest_area, color = group)) +
   geom_line(linewidth = 1) +
   labs(
@@ -120,40 +121,40 @@ ggplot(plot_2001to2015,
   geom_vline(xintercept = 2001, color = "plum4", linewidth = 1) +
   scale_y_continuous(
     labels = function(x) x / 1e6) +
-  scale_x_continuous(breaks = seq(min(plot_2001to2015$year), max(plot_2001to2015$year), by = 1)) +
+  scale_x_continuous(breaks = seq(min(df_plot_2001to2015$year), max(df_plot_2001to2015$year), by = 1)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) 
 
 
 
-## 3) split 2001 to 2024 into increase and decrease (SPLIT THESE INTO 2001 and later change!!)
+## 3) split 2001 to 2025 into increase and decrease
 
-Loss1987to2001 <- read.csv("Results_Tables/ForestLoss1987_2001_new.csv", check.names = FALSE)
-    ##is already 1987 to 2024, no filter necessary
-head(Loss1987to2001)
+Loss1986to2001_2025analysis <- read_xlsx("Script4_mun_ForestLoss1986_2001.xlsx")
+    ##is already 1986 to 2025, no filter necessary
+head(Loss1986to2001_2025analysis)
 
-Loss2001to2024 <- Loss1987to2001[Loss1987to2001$'2001' > Loss1987to2001$'2024', ]
-Gain2001to2024 <- Loss1987to2001[Loss1987to2001$'2001' < Loss1987to2001$'2024', ]
+Loss2001to2025 <- Loss1986to2001_2025analysis[Loss1986to2001_2025analysis$'2001' > Loss1986to2001_2025analysis$'2025', ]
+Gain2001to2025 <- Loss1986to2001_2025analysis[Loss1986to2001_2025analysis$'2001' < Loss1986to2001_2025analysis$'2025', ]
 
-nrow(Loss2001to2024)
-nrow(Gain2001to2024)
+nrow(Loss2001to2025)
+nrow(Gain2001to2025)
 
 
-year_1987to2024 <- paste0(1987:2024)
+year_1986to2025 <- paste0(1986:2025)
 
-Loss2001to2024_sum <- colSums(Loss2001to2024[, year_1987to2024], na.rm = TRUE)
-Gain2001to2024_sum <- colSums(Gain2001to2024[, year_1987to2024], na.rm = TRUE)
+Loss2001to2025_sum <- colSums(Loss2001to2025[, year_1986to2025], na.rm = TRUE)
+Gain2001to2025_sum <- colSums(Gain2001to2025[, year_1986to2025], na.rm = TRUE)
 
-plot_2001to2024 <- data.frame(
-  year = rep(1987:2024, 2),
-  forest_area = c(Loss2001to2024_sum, Gain2001to2024_sum),
+df_plot_2001to2025 <- data.frame(
+  year = rep(1986:2025, 2),
+  forest_area = c(Loss2001to2025_sum, Gain2001to2025_sum),
   group = c(
-    rep("Loss", length(Loss2001to2024_sum)),
-    rep("Gain", length(Gain2001to2024_sum))
+    rep("Loss", length(Loss2001to2025_sum)),
+    rep("Gain", length(Gain2001to2025_sum))
   )
 )
 
 
-ggplot(plot_2001to2024,
+ggplot(df_plot_2001to2025,
        aes(x = year, y = forest_area, color = group)) +
   geom_line(linewidth = 1) +
   labs(
@@ -171,39 +172,39 @@ ggplot(plot_2001to2024,
   geom_vline(xintercept = 2015, color = "slategrey", linewidth = 1) +
   scale_y_continuous(
     labels = function(x) x / 1e6) +
-  scale_x_continuous(breaks = seq(min(plot_2001to2024$year), max(plot_2001to2024$year), by = 1)) +
+  scale_x_continuous(breaks = seq(min(df_plot_2001to2025$year), max(df_plot_2001to2025$year), by = 1)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) 
 
 
 ##4) split into 2015>2001, 2024>2001 and rest
 
-Loss1987to2001 <- read.csv("Results_Tables/ForestLoss1987_2001_new.csv", check.names = FALSE)
+Forest_2001sm1986_filtered_ha <- read_xlsx("Script4_mun_ForestLoss1986_2001.xlsx")
 
 # Group 1
-Group1 <- Loss1987to2001[Loss1987to2001$'2015' > Loss1987to2001$'2001', ]
+Group1 <- Forest_2001sm1986_filtered_ha[Forest_2001sm1986_filtered_ha$'2015' > Forest_2001sm1986_filtered_ha$'2001', ]
 
 # Remaining municipalities
-Remaining <- Loss1987to2001[!(Loss1987to2001$'2015' > Loss1987to2001$'2001'), ]
+Remaining <- Forest_2001sm1986_filtered_ha[!(Forest_2001sm1986_filtered_ha$'2015' > Forest_2001sm1986_filtered_ha$'2001'), ]
 
 # Group 2 (only among remaining)
-Group2 <- Remaining[Remaining$'2024' > Remaining$'2001', ]
+Group2 <- Remaining[Remaining$'2025' > Remaining$'2001', ]
 
 # Group 3 (everything left)
-Group3 <- Remaining[!(Remaining$'2024' > Remaining$'2001'), ]
+Group3 <- Remaining[!(Remaining$'2025' > Remaining$'2001'), ]
 
 nrow(Group1)
 nrow(Remaining)
 nrow(Group2)
 nrow(Group3)
 
-year_1987to2024 <- paste0(1987:2024)
+year_1986to2025 <- paste0(1986:2025)
 
-Group1_sum <- colSums(Group1[, year_1987to2024], na.rm = TRUE)
-Group2_sum <- colSums(Group2[, year_1987to2024], na.rm = TRUE)
-Group3_sum <- colSums(Group3[, year_1987to2024], na.rm = TRUE)
+Group1_sum <- colSums(Group1[, year_1986to2025], na.rm = TRUE)
+Group2_sum <- colSums(Group2[, year_1986to2025], na.rm = TRUE)
+Group3_sum <- colSums(Group3[, year_1986to2025], na.rm = TRUE)
 
-df_Groups <- data.frame(
-  year = 1987:2024,
+df_groups <- data.frame(
+  year = 1986:2025,
   Group1 = as.numeric(Group1_sum),
   Group2 = as.numeric(Group2_sum),
   Group3 = as.numeric(Group3_sum)
@@ -211,18 +212,18 @@ df_Groups <- data.frame(
 
 
 plot_long <- rbind(
-  data.frame(year = 1987:2024,
+  data.frame(year = 1986:2025,
              forest = as.numeric(Group1_sum),
              group = "2015 > 2001"),
-  data.frame(year = 1987:2024,
+  data.frame(year = 1986:2025,
              forest = as.numeric(Group2_sum),
-             group = "2024 > 2001"),
-  data.frame(year = 1987:2024,
+             group = "2025 > 2001"),
+  data.frame(year = 1986:2025,
              forest = as.numeric(Group3_sum),
              group = "Remaining")
 )
 
-ggplot(plot_long,
+ggplot(lot_long,
        aes(x = year, y = forest, color = group)) +
   geom_line(linewidth = 1) +
   labs(
@@ -234,7 +235,7 @@ ggplot(plot_long,
   geom_vline(xintercept = 2015, color = "violetred3", linewidth = 1) +
   scale_color_manual(
     values = c("2015 > 2001" = "darkgreen",
-               "2024 > 2001" = "green",
+               "2025 > 2001" = "green",
                "Remaining" = "red")
   ) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
@@ -245,7 +246,7 @@ ggplot(plot_long,
     ##just light green
 
 df_Group2 <- data.frame(
-  year = 1987:2024,
+  year = 1986:2025,
   Group2 = as.numeric(Group2_sum)
 )
 
@@ -263,19 +264,19 @@ ggplot(df_Group2,
     labels = function(x) x / 1e6) +
   scale_x_continuous(breaks = seq(min(df_Group2$year), max(df_Group2$year), by = 1))
 
-head(df_Group2)
+
 
 ##5) compare Loss and Gain tables from 2001-2015 and 2001-2024 and see how many municipalities move site
 
-FullTable <- read.csv("forest_area_by_municipality_wide_new.csv", check.names = FALSE)
-head(FullTable)
-nrow(FullTable)
+forest_by_year_ha_wide_40 <- read_xlsx("Script3_forest_municipality_ha_wide_40.xlsx")
+head(forest_by_year_ha_wide_40)
+nrow(forest_by_year_ha_wide_40)
 
-Loss2001to2024 <- Loss1987to2001[Loss1987to2001$'2001' > Loss1987to2001$'2024', ]
-Gain2001to2024 <- Loss1987to2001[Loss1987to2001$'2001' < Loss1987to2001$'2024', ]
+Loss2001to2025 <- Loss1986to2001_2025analysis[Loss1986to2001_2025analysis$'2001' > Loss1986to2001_2025analysis$'2025', ]
+Gain2001to2025 <- Loss1986to2001_2025analysis[Loss1986to2001_2025analysis$'2001' < Loss1986to2001_2025analysis$'2025', ]
 
-Loss2001to2015 <- Loss1987to2001_filtered[Loss1987to2001_filtered$'2001' > Loss1987to2001_filtered$'2015', ]
-Gain2001to2015 <- Loss1987to2001_filtered[Loss1987to2001_filtered$'2001' < Loss1987to2001_filtered$'2015', ]
+Loss2001to2015 <- Loss1986to2001_2015analysis[Loss1986to2001_2015analysis$'2001' > Loss1986to2001_2015analysis$'2015', ]
+Gain2001to2015 <- Loss1986to2001_2015analysis[Loss1986to2001_2015analysis$'2001' < Loss1986to2001_2015analysis$'2015', ]
 
 status_2015 <- bind_rows(
   Loss2001to2015 %>% mutate(status_2015 = "loss"),
@@ -283,36 +284,39 @@ status_2015 <- bind_rows(
   ) %>%
   dplyr::select(CD_MUN, status_2015)     ##need to add dplyr:: because otherwise it tries to use different 'select'
 
-status_2024 <- bind_rows(
-  Loss2001to2024 %>% mutate(status_2024 = "loss"),
-  Gain2001to2024 %>% mutate(status_2024 = "gain")
+status_2025 <- bind_rows(
+  Loss2001to2025 %>% mutate(status_2025 = "loss"),
+  Gain2001to2025 %>% mutate(status_2025 = "gain")
   ) %>%
-  dplyr::select(CD_MUN, status_2024)
+  dplyr::select(CD_MUN, status_2025)
+
+status_2015
+status_2025
 
 comparison <- full_join(
   status_2015,
-  status_2024,
+  status_2025,
   by = "CD_MUN"
   )
 
   #head(comparison)
 
 comparison %>%
-  filter(status_2015 != status_2024)
+  filter(status_2015 != status_2025)    #find where status has changed
 
 comparison %>%
   filter(status_2015 == "gain",
-       status_2024 == "loss") %>%
+       status_2025 == "loss") %>%
   nrow()
 
 
 comparison %>%
   filter(status_2015 == "loss",
-         status_2024 == "gain") %>%
+         status_2025 == "gain") %>%
   nrow()
 
 table(comparison$status_2015,
-      comparison$status_2024,
+      comparison$status_2025,
       useNA = "ifany")
 
 
@@ -321,16 +325,18 @@ table(comparison$status_2015,
 
 comparison_map <- comparison %>%
 mutate(change = case_when(
-  status_2015 == "gain" & status_2024 == "gain" ~ "Stayed gain",
-  status_2015 == "loss" & status_2024 == "loss" ~ "Stayed loss",
-  status_2015 == "gain" & status_2024 == "loss" ~ "Gain → Loss",
-  status_2015 == "loss" & status_2024 == "gain" ~ "Loss → Gain",
+  status_2015 == "gain" & status_2025 == "gain" ~ "Stayed gain",
+  status_2015 == "loss" & status_2025 == "loss" ~ "Stayed loss",
+  status_2015 == "gain" & status_2025 == "loss" ~ "Gain → Loss",
+  status_2015 == "loss" & status_2025 == "gain" ~ "Loss → Gain",
   TRUE ~ NA_character_
 ))
 
 comparison_map <- comparison_map %>%
   mutate(CD_MUN = as.character(CD_MUN))  #need to change before joining because one is character and one integer
 
+
+###### HERE
 AFmunicipalities_shp <- st_read("AFmunicipalities_v3.shp")
 plot(st_geometry(AFmunicipalities_shp))
 

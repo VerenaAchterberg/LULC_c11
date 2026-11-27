@@ -6,17 +6,18 @@ library(tidyr)
 library(dplyr)  
 library(ggplot2)  
 library(landscapemetrics)
+#
 
 library(raster)
 library(scales)
 
-install.packages("writexl") # only once
+#install.packages("writexl") # only once
 library(writexl)
-install.packages("readxl")  # only once
+#install.packages("readxl")  # only once
 library(readxl)
 
 getwd()
-## setwd("/home/verena/Documents/Project/WorkSpace/Data")
+## setwd("/home/verena/Documents/Project/WorkSpace/Results")
 ## setwd("/home/verena/Documents/Project/WorkSpace")
 
 BinaryFiles_forest <- list.files(
@@ -105,3 +106,57 @@ ggplot(ForestCount_pixel,
   scale_y_continuous(
     labels = function(x) round(x * 0.09 / 1e6, 1)
   )
+
+
+##remove 1985 to only have 40 years and plot again
+
+ForestCount_pixel_40 <- ForestCount_pixel[-1, ]
+
+head(ForestCount_pixel_40)
+
+write_xlsx(ForestCount_pixel_40, "Script2_ForestCount_pixel_40.xlsx")
+
+
+ggplot(ForestCount_pixel_40,
+       aes(x = year, y = forest_pixels)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "Forest cover over time",
+    x = "Year",
+    y = "Number of forest pixels"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  geom_vline(xintercept = 2001, color = "deeppink") +
+  geom_vline(xintercept = 2015, color = "lightsalmon") +
+  scale_x_continuous(breaks = seq(min(ForestCount_pixel_40$year), max(ForestCount_pixel_40$year), by = 1)) +
+  scale_y_continuous(labels = comma)
+
+##mha instead of pixel number
+
+ggplot(ForestCount_pixel_40,
+       aes(x = year, y = forest_pixels)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "Forest cover over time",
+    x = "Year",
+    y = "Forest cover (mha)"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
+  geom_vline(xintercept = 2001, color = "deeppink") +
+  geom_vline(xintercept = 2015, color = "lightsalmon") +
+  scale_x_continuous(breaks = seq(min(ForestCount_pixel_40$year), max(ForestCount_pixel_40$year), by = 1)) +
+  scale_y_continuous(
+    labels = function(x) round(x * 0.09 / 1e6, 1)
+  )
+
+
+
+
+
+
+
+
