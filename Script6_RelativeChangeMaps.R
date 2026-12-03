@@ -10,200 +10,97 @@ library(landscapemetrics)
 library(raster)
 library(scales)
 
-##How much is forest cover in each municipality increasing / decreasing?
+getwd()
+setwd("/home/verena/Documents/Project/WorkSpace/Data/Municipalities")
+setwd("/home/verena/Documents/Project/WorkSpace/Results")
 
-##things from other scripts that I might need:
+#load data
+municipality_shp <- st_read("IBGEmun_clipped_LULCMB_v3.shp")
+forest_by_year_ha_wide_40 <- read_xlsx("Script3_forest_municipality_ha_wide_40.xlsx") #loss in ha
 
-#Loss2001to2015 <- Loss1987to2001_filtered[Loss1987to2001_filtered$'2001' > Loss1987to2001_filtered$'2015', ]
-#Gain2001to2015 <- Loss1987to2001_filtered[Loss1987to2001_filtered$'2001' < Loss1987to2001_filtered$'2015', ]
-#AFmunicipalities_v3 <- st_read("AFmunicipalities_v3.shp")
+#join by CD_MUN
+municipality_shp$CD_MUN <- as.character(municipality_shp$CD_MUN)
+forest_by_year_ha_wide_40$CD_MUN <- as.character(forest_by_year_ha_wide_40$CD_MUN)
 
-#from Script 4:
-#Loss1987to2001 <- read.csv("Results_Tables/ForestLoss1987_2001_new.csv", check.names = FALSE)
-#Loss1987to2001_filtered <- Loss1987to2001[,c("CD_MUN", paste0(1987:2015))]
+ForestCover_CD_MUN <- municipality_shp %>%
+  left_join(forest_by_year_ha_wide_40, by = "CD_MUN")
 
-Loss2001to2015 <- read_excel("ResultsTable/Loss2001to2015.csv")
-Gain2001to2015 <- read_excel("ResultsTable/Gain2001to2015.csv")
+#have municipality size in ha (like forest cover) instead of m
+crs(ForestCover_CD_MUN)
+ForestCover_CD_MUN <- st_transform(ForestCover_CD_MUN, 5880)
 
-Loss2001to2015 #split tables
-Gain2001to2015
-AFmunicipalities_v3
-Loss1987to2001 ## all mun with loss between 1987-2001 (1987-2024)
-Loss1987to2001_filtered ## all mun with loss between 1987-2001 (1987-2015)
+ForestCover_CD_MUN$area_ha <- as.numeric(st_area(ForestCover_CD_MUN)) / 10000
 
-##st_write(Gain2001to2015, "Results_Tables/Gain2001to2015.csv")
+print(ForestCover_CD_MUN)
 
-##-------------
 
-crs(AFmunicipalities_v3) #make sure everything is in meters
 
-AFmunicipalities_v3$area_m2 <- st_area(AFmunicipalities_v3)
+## relative forest cover
 
-AFmunicipalities_v3$all_pixels <- as.numeric(AFmunicipalities_v3$area_m2) / (30 * 30)
+    #for 1986
 
-AFmunicipalities_v3$area_ha <- as.numeric(AFmunicipalities_v3$area_m2) / 10000
+ForestCover_CD_MUN$forest1986_pct <-
+  (ForestCover_CD_MUN$`1986` / ForestCover_CD_MUN$area_ha) * 100
 
-head(AFmunicipalities_v3)
 
-ForestCover_until2015 <- Loss1987to2001_filtered
-ForestCover_until2024 <- Loss1987to2001
-
-AFmunicipalities_v3$CD_MUN <- as.character(AFmunicipalities_v3$CD_MUN)
-ForestCover_until2024$CD_MUN <- as.character(ForestCover_until2015$CD_MUN)
-
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%
-  left_join(ForestCover_until2024, by = "CD_MUN")
-
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%    ##2001 %
-  mutate(
-    FCperc_2001 = `2001`/area_ha * 100
-  )
-
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCperc_2001), color = NA) +
-  scale_fill_gradient2(
-    mid = "salmon",
+ggplot(ForestCover_CD_MUN) +
+  geom_sf(aes(fill = forest1986_pct),
+          colour = NA) +
+  scale_fill_gradient(
+    low = "salmon",
     high = "darkgreen",
-    midpoint = 0,
-    name = "Cover (%)"
+    name = "Forest cover (%)"
   ) +
-  theme_minimal() +
   labs(
-    title = "Forest Cover per Municipality 2001")
+    title = "Relative Forest Cover (1986)"
+  ) +
+  theme_minimal()
 
-          #------------
 
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%    ##2015 %
-  mutate(
-    FCperc_2015 = `2015`/area_ha * 100
-  )
+    #for 2025
 
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCperc_2015), color = NA) +
-  scale_fill_gradient2(
-    mid = "salmon",
+ForestCover_CD_MUN$forest2025_pct <-
+  (ForestCover_CD_MUN$`2025` / ForestCover_CD_MUN$area_ha) * 100
+
+
+ggplot(ForestCover_CD_MUN) +
+  geom_sf(aes(fill = forest2025_pct),
+          colour = NA) +
+  scale_fill_gradient(
+    low = "salmon",
     high = "darkgreen",
-    midpoint = 0,
-    name = "Cover (%)"
+    name = "Forest cover (%)"
   ) +
-  theme_minimal() +
   labs(
-    title = "Forest Cover per Municipality 2015")
-
-        ##-----------------
-
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%    ##2024 %
-  mutate(
-    FCperc_2024 = `2024`/area_ha * 100
-  )
-
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCperc_2024), color = NA) +
-  scale_fill_gradient2(
-    mid = "salmon",
-    high = "darkgreen",
-    midpoint = 0,
-    name = "Cover (%)"
+    title = "Relative Forest Cover (2025)"
   ) +
-  theme_minimal() +
-  labs(
-    title = "Forest Cover per Municipality 2024")
+  theme_minimal()
 
-## How many pixels/municipality are changing between 2001-2015 or 2001-2024?
 
-    ## 2001 - 2015
+##compare 2025 to 1986
 
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%
-  mutate(
-    FCchange2001_2015 = (`2015` - `2001`)/area_ha * 100
-  )
+      #percentage point gain
+ForestCover_CD_MUN$change_pct25_86 <-
+  ForestCover_CD_MUN$forest2025_pct -
+  ForestCover_CD_MUN$forest1986_pct
 
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCchange2001_2015), color = NA) +
+ggplot(ForestCover_CD_MUN) +
+  geom_sf(aes(fill = change_pct25_86),
+          colour = NA) +
   scale_fill_gradient2(
-    low = "darkred",
+    low = "red",
     mid = "white",
     high = "darkgreen",
     midpoint = 0,
-    name = "Change in Cover (%)"
+    name = "Change (%)"
+  ) +
+  labs(
+    title = "Change in Relative Forest Cover (1986-2025)"
   ) +
   theme_minimal() +
-  labs(
-    title = "Change 2001 - 2015")
-
-
-    ## 2001 - 2024
-
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%
-  mutate(
-    FCchange2001_2024 = (`2024` - `2001`)/area_ha * 100
+  theme(
+    panel.background = element_rect(fill = "grey85", colour = NA),
+    plot.background = element_rect(fill = "grey85", colour = NA)
   )
 
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCchange2001_2024), color = NA) +
-  scale_fill_gradient2(
-    low = "darkred",
-    mid = "white",
-    high = "darkgreen",
-    midpoint = 0,
-    name = "Change in Cover (%)"
-  ) +
-  theme_minimal() +
-  labs(
-    title = "Change 2001 - 2024")
 
-
-
-colours() "salmon"
-help(scale_fill_gradient2)
-
-#AFmunicipalities_v3$CD_MUN <- as.character(AFmunicipalities_v3$CD_MUN)
-
-#AFmunicipalities_v3$CD_MUN <- as.character(AFmunicipalities_v3$CD_MUN)
-#ForestCover_until2024$CD_MUN <- as.character(ForestCover_until2015$CD_MUN)
-
-
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%        ##2015
-  mutate(
-    FCchange2015 = (`2015` - `2001`)/`2001` * 100
-  )
-
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCchange2015), color = NA) +
-  scale_fill_gradient2(
-    low = "darkred",
-    mid = "white",
-    high = "darkgreen",
-    midpoint = 0,
-    name = "Change in Cover (%)"
-  ) +
-  theme_minimal() +
-  labs(
-    title = "Change in Forest Cover compared to 2001 (2015)")
-
-##---------------
-
-AFmunicipalities_v3 <- AFmunicipalities_v3 %>%        ##2024
-  mutate(
-    FCchange2024 = (`2024` - `2001`)/`2001` * 100
-  )
-
-ggplot(AFmunicipalities_v3) +
-  geom_sf(aes(fill = FCchange2024), color = NA) +
-  scale_fill_gradient2(
-    low = "darkred",
-    mid = "white",
-    high = "darkgreen",
-    midpoint = 0,
-    name = "Change in Cover (%)"
-  ) +
-  theme_minimal() +
-  labs(
-    title = "Change in Forest Cover compared to 2001 (2024)")
-
-
-
-
-#option if I want to save images rather than always loading them
-p <- ggplot.....
-ggsave(p, "p.pdf")
