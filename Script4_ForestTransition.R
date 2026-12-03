@@ -9,9 +9,11 @@ library(landscapemetrics)
 
 library(raster)
 library(scales)
+library(writexl)
+library(readxl)
 
 getwd()
-
+setwd("/home/verena/Documents/Project/WorkSpace/Results")
 ##everthing looking at 40 years (1986-2025) and ha
 
 forest_by_year_ha_wide_40 <- read_xlsx("Script3_forest_municipality_ha_wide_40.xlsx")
@@ -223,7 +225,7 @@ plot_long <- rbind(
              group = "Remaining")
 )
 
-ggplot(lot_long,
+ggplot(plot_long,
        aes(x = year, y = forest, color = group)) +
   geom_line(linewidth = 1) +
   labs(
@@ -336,8 +338,9 @@ comparison_map <- comparison_map %>%
   mutate(CD_MUN = as.character(CD_MUN))  #need to change before joining because one is character and one integer
 
 
-###### HERE
-AFmunicipalities_shp <- st_read("AFmunicipalities_v3.shp")
+## map these changes
+setwd("/home/verena/Documents/Project/WorkSpace/Data/Municipalities")
+AFmunicipalities_shp <- st_read("IBGEmun_clipped_LULCMB_v3.shp")
 plot(st_geometry(AFmunicipalities_shp))
 
 class(AFmunicipalities_shp$CD_MUN)
@@ -361,7 +364,7 @@ scale_fill_manual(
 labs(fill = "Forest cover change") +
 theme_minimal()
 
-st_write(muni_comparison_map, "NewShapefiles/2015vs2024/MuniComparison2015vs2024.shp")
+st_write(muni_comparison_map, "/home/verena/Documents/Project/WorkSpace/Results/Script4_MuniComparison2015vs2024.shp")
 
 ##check coordinates
 ##try save and put in QGIS
