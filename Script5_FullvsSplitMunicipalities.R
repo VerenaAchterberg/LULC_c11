@@ -36,7 +36,7 @@ print(CD_MUN_within)
 
   #save
 write_xlsx(data.frame(CD_MUN_within),
-          "Script_5_municipalities_withinAF.xlsx")
+          "Script5_municipalities_withinAF.xlsx")
 
 
 ###municipalities cut by border
@@ -52,7 +52,7 @@ print(CD_MUN_split)
 
 #save
 write_xlsx(data.frame(CD_MUN_split),
-           "Script_5_municipalities_splitAF.xlsx")
+           "Script5_municipalities_splitAF.xlsx")
 
 
 nrow(data.frame(CD_MUN_within)) #2,196

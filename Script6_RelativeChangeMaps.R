@@ -103,4 +103,15 @@ ggplot(ForestCover_CD_MUN) +
     plot.background = element_rect(fill = "grey85", colour = NA)
   )
 
+ForestCover_CD_MUN  #new table with all information that can be used going forward
+
+getwd()
+setwd("/home/verena/Documents/Project/WorkSpace/Data/Municipalities")
+setwd("/home/verena/Documents/Project/WorkSpace/Results")
+
+#save
+write_xlsx(st_drop_geometry(ForestCover_CD_MUN),
+           "Script6_forest_municipality_ha_wide_40.xlsx")
+
+
 
