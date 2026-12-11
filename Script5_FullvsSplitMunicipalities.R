@@ -12,19 +12,23 @@ library(scales)
 library(readxl)
 
 getwd()
-setwd()
+setwd("/home/verena/Documents/Project/WorkSpace/Data/Municipalities")
 
 muni <- st_read("BR_Municipios_2025/BR_Municipios_2025.shp")
 biome <- st_read("raster_footprint_clipped.shp")
+biome_big <- st_read("raster_footprint_clipped_big.shp")
 
 st_crs(muni)
-st_crs(biome)
+st_crs(biome) #don't actually need this
+st_crs(biome_big)
 
-biome <- st_transform(biome, st_crs(muni))
+biome_big <- st_transform(biome_big, st_crs(muni))
+same.crs(biome_big, muni)
+plot(st_geometry(biome_big))
 
 #municipalities fully within
 
-muni_within <- muni[st_within(muni, biome, sparse = FALSE), ]
+muni_within <- muni[st_within(muni, biome_big, sparse = FALSE), ]
 plot(st_geometry(muni_within))
 
 setwd("/home/verena/Documents/Project/WorkSpace/Results")
@@ -41,10 +45,10 @@ write_xlsx(data.frame(CD_MUN_within),
 
 ###municipalities cut by border
 
-intersecting <- muni[st_intersects(muni, biome, sparse = FALSE), ]
+intersecting <- muni[st_intersects(muni, biome_big, sparse = FALSE), ]
 
 split_muni <- intersecting[!st_within(intersecting,
-                                      biome,
+                                      biome_big,
                                       sparse = FALSE), ]
 
 CD_MUN_split <- split_muni$CD_MUN
@@ -55,8 +59,8 @@ write_xlsx(data.frame(CD_MUN_split),
            "Script5_municipalities_splitAF.xlsx")
 
 
-nrow(data.frame(CD_MUN_within)) #2,196
-nrow(data.frame(CD_MUN_split)) #831
+nrow(data.frame(CD_MUN_within)) #2,356
+nrow(data.frame(CD_MUN_split)) #671
 
 
 
@@ -138,7 +142,7 @@ ggplot(comparison_mun,
 
 
 
-#plot both separately
+#plot both separately 
 
   #fully within
 
@@ -148,16 +152,16 @@ ggplot(annual_loss_within_long, aes(x = year, y = forest_by_year_ha_wide_40)) +
   geom_line(linewidth = 0.5) +
   geom_point() +
   labs(
-    title = "Forest Loss Full Municipalities",
     x = "Year",
-    y = "Forest Loss (ha)"
+    y = "Forest Loss (Mha)"
   ) +
   theme_minimal() +
-  geom_vline(xintercept = 2001, color = "deeppink") +
-  geom_vline(xintercept = 2015, color = "lightsalmon") +
   scale_x_continuous(breaks = seq(min(annual_loss_within_long$year), max(annual_loss_within_long$year), by = 1)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
-  scale_y_continuous(labels = comma)
+  scale_y_continuous(labels = comma) +
+  scale_y_continuous(
+    labels = function(x) x / 1e6
+  )
 
 
   #split
@@ -168,16 +172,15 @@ ggplot(annual_loss_split_long, aes(x = year, y = forest_by_year_ha_wide_40)) +
   geom_line(linewidth = 0.5) +
   geom_point() +
   labs(
-    title = "Forest Loss Split Municipalities",
     x = "Year",
-    y = "Forest Loss (ha)"
+    y = "Forest Loss (Mha)"
   ) +
   theme_minimal() +
-  geom_vline(xintercept = 2001, color = "deeppink") +
-  geom_vline(xintercept = 2015, color = "lightsalmon") +
   scale_x_continuous(breaks = seq(min(annual_loss_split_long$year), max(annual_loss_split_long$year), by = 1)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
-  scale_y_continuous(labels = comma)
+  scale_y_continuous(labels = comma) +
+  scale_y_continuous(
+    labels = function(x) x / 1e6)
 
 
 

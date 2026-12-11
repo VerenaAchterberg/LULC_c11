@@ -159,8 +159,7 @@ ggplot(forest_by_year_ha,
   theme_minimal() +
   labs(
     x = "Year",
-    y = "Forest cover (ha)",
-    title = "Forest cover change of all municipalities"
+    y = "Forest cover (ha)"
   ) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
   scale_y_continuous(labels = comma)
@@ -219,6 +218,10 @@ forest_by_year_ha_wide_40_long_rel <- forest_by_year_ha_wide_40_long %>%
 
 ggplot(forest_by_year_ha_wide_40_long_rel,
        aes(year, forest_rel, group = CD_MUN)) +
+  labs(
+    x = "Year",
+    y = "Relative forest cover"
+  ) + theme_minimal() +
   geom_line(alpha = 0.1) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1))
 

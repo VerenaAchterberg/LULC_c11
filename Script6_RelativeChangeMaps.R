@@ -71,9 +71,6 @@ ggplot(ForestCover_CD_MUN) +
     high = "darkgreen",
     name = "Forest cover (%)"
   ) +
-  labs(
-    title = "Relative Forest Cover (2025)"
-  ) +
   theme_minimal()
 
 
@@ -93,9 +90,6 @@ ggplot(ForestCover_CD_MUN) +
     high = "darkgreen",
     midpoint = 0,
     name = "Change (%)"
-  ) +
-  labs(
-    title = "Change in Relative Forest Cover (1986-2025)"
   ) +
   theme_minimal() +
   theme(

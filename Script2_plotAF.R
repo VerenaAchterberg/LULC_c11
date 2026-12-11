@@ -139,15 +139,13 @@ ggplot(ForestCount_pixel_40,
        aes(x = year, y = forest_pixels)) +
   geom_line() +
   geom_point() +
-  labs(
-    title = "Forest cover over time",
-    x = "Year",
+  labs(x = "Year",
     y = "Forest cover (mha)"
   ) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) +
-  geom_vline(xintercept = 2001, color = "deeppink") +
-  geom_vline(xintercept = 2015, color = "lightsalmon") +
+  geom_vline(xintercept = 2001, color = "slategrey") +
+  geom_vline(xintercept = 2015, color = "slategrey") +
   scale_x_continuous(breaks = seq(min(ForestCount_pixel_40$year), max(ForestCount_pixel_40$year), by = 1)) +
   scale_y_continuous(
     labels = function(x) round(x * 0.09 / 1e6, 1)

@@ -20,7 +20,7 @@ forest_by_year_ha_wide_40 <- read_xlsx("Script3_forest_municipality_ha_wide_40.x
 head(forest_by_year_ha_wide_40)
 nrow(forest_by_year_ha_wide_40)
 
-## 1) Filter municipalities with forest loss between 1987 and 2001
+## 1) Filter municipalities with forest loss between 1986 and 2001
 
 # Keep only rows where 2001 < 1985
 Forest_2001sm1986_filtered_ha <- forest_by_year_ha_wide_40[forest_by_year_ha_wide_40$'2001' < forest_by_year_ha_wide_40$'1986', ]
@@ -137,8 +137,9 @@ head(Loss1986to2001_2025analysis)
 Loss2001to2025 <- Loss1986to2001_2025analysis[Loss1986to2001_2025analysis$'2001' > Loss1986to2001_2025analysis$'2025', ]
 Gain2001to2025 <- Loss1986to2001_2025analysis[Loss1986to2001_2025analysis$'2001' < Loss1986to2001_2025analysis$'2025', ]
 
-nrow(Loss2001to2025)
-nrow(Gain2001to2025)
+nrow(Loss2001to2025)    #943
+nrow(Gain2001to2025)    #1206
+nrow(Loss1986to2001_2025analysis) #2151 (did missing two stay the same?)
 
 
 year_1986to2025 <- paste0(1986:2025)
@@ -160,7 +161,6 @@ ggplot(df_plot_2001to2025,
        aes(x = year, y = forest_area, color = group)) +
   geom_line(linewidth = 1) +
   labs(
-    title = "Municipalities by Loss / Gain from 2001 - 2024",
     x = "Year",
     y = "Total forest area (mha)",
     color = "Group"
@@ -170,17 +170,17 @@ ggplot(df_plot_2001to2025,
                "Gain" = "darkgreen")
   ) +
   theme_minimal() +
-  geom_vline(xintercept = 2001, color = "plum4", linewidth = 1) +
-  geom_vline(xintercept = 2015, color = "slategrey", linewidth = 1) +
+  geom_vline(xintercept = 2001, color = "slategrey", linewidth = 0.5) +
   scale_y_continuous(
     labels = function(x) x / 1e6) +
   scale_x_continuous(breaks = seq(min(df_plot_2001to2025$year), max(df_plot_2001to2025$year), by = 1)) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1)) 
 
 
-##4) split into 2015>2001, 2024>2001 and rest
+##4) split into 2015>2001, 2025>2001 and rest
 
 Forest_2001sm1986_filtered_ha <- read_xlsx("Script4_mun_ForestLoss1986_2001.xlsx")
+nrow(Forest_2001sm1986_filtered_ha)
 
 # Group 1
 Group1 <- Forest_2001sm1986_filtered_ha[Forest_2001sm1986_filtered_ha$'2015' > Forest_2001sm1986_filtered_ha$'2001', ]
