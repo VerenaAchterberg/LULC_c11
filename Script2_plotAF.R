@@ -148,6 +148,7 @@ ggplot(ForestCount_pixel_40,
   geom_vline(xintercept = 2015, color = "slategrey") +
   scale_x_continuous(breaks = seq(min(ForestCount_pixel_40$year), max(ForestCount_pixel_40$year), by = 1)) +
   scale_y_continuous(
+    breaks = seq(0, 1e9, by = 0.5 * 1e6 / 0.09),
     labels = function(x) round(x * 0.09 / 1e6, 1)
   )
 
